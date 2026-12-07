@@ -6,6 +6,7 @@ from fastapi.security import OAuth2PasswordBearer
 from database.database import SessionLocal
 
 from database.models import User
+from api.constants import ADMIN_ROLES
 
 from api.services.security_service import (
     verify_token
@@ -88,7 +89,7 @@ def require_admin(
     )
 ):
 
-    if current_user.role != "admin":
+    if current_user.role not in ADMIN_ROLES:
 
         raise HTTPException(
 

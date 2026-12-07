@@ -2,6 +2,7 @@ from sqlalchemy import inspect
 from sqlalchemy import text
 
 from database.database import engine
+from api.constants import SUPER_ADMIN_EMAIL
 
 
 def ensure_application_schema(
@@ -67,11 +68,20 @@ def ensure_application_schema(
             )
         )
 
+        connection.execute(
+            text(
+                "UPDATE users "
+                "SET role = 'super_admin' "
+                "WHERE lower(email) = lower(:email)"
+            ),
+            {"email": SUPER_ADMIN_EMAIL}
+        )
+
         admin_count = connection.execute(
             text(
                 "SELECT COUNT(*) "
                 "FROM users "
-                "WHERE role = 'admin'"
+                "WHERE role IN ('admin', 'super_admin')"
             )
         ).scalar()
 

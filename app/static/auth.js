@@ -64,6 +64,14 @@ function togglePassword(
             "fa-eye"
         );
     }
+
+    const isVisible = input.type === "text";
+    const actionLabel = isVisible
+        ? "Hide password"
+        : "Show password";
+
+    element.setAttribute("aria-label", actionLabel);
+    element.setAttribute("title", actionLabel);
 }
 
 function checkPasswordStrength() {

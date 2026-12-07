@@ -20,6 +20,7 @@ from api.services.history_service import (
 from api.services.analytics_ai_service import (
     AnalyticsAIService
 )
+from api.constants import ADMIN_ROLES
 
 
 router = APIRouter()
@@ -34,7 +35,7 @@ analytics_ai_service = (
 
 
 def _data_scope_user_id(current_user):
-    return None if current_user.role == "admin" else current_user.id
+    return None if current_user.role in ADMIN_ROLES else current_user.id
 
 
 @router.get("/analytics/summary")

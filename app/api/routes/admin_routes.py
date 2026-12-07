@@ -9,6 +9,7 @@ from api.schemas.user_schema import AdminCreateUserSchema
 from api.schemas.user_schema import UserRoleUpdateSchema
 from api.services.auth_dependency import require_admin
 from api.services.security_service import hash_password
+from api.constants import SUPER_ADMIN_EMAIL
 from database.database import SessionLocal
 from database.models import PredictionHistory
 from database.models import User
@@ -73,7 +74,7 @@ def get_admin_summary(
 
     admin_users = (
         db.query(User)
-        .filter(User.role == "admin")
+        .filter(User.role.in_(["admin", "super_admin"]))
         .count()
     )
 
@@ -155,6 +156,18 @@ def create_user(
             detail="Email already exists"
         )
 
+    if user.email.lower() == SUPER_ADMIN_EMAIL:
+        raise HTTPException(
+            status_code=400,
+            detail="This email is reserved for the super admin account"
+        )
+
+    if user.role == "admin" and current_user.role != "super_admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Only the super admin can create admin accounts"
+        )
+
     new_user = User(
         name=user.name,
         email=user.email,
@@ -203,8 +216,26 @@ def update_user_role(
         )
 
     if (
+        user.email.lower() == SUPER_ADMIN_EMAIL
+        or user.role == "super_admin"
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="The super admin account cannot be changed"
+        )
+
+    if (
+        current_user.role != "super_admin"
+        and (user.role == "admin" or role_update.role == "admin")
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Only the super admin can change admin roles"
+        )
+
+    if (
         user.id == current_user.id
-        and role_update.role != "admin"
+        and role_update.role != current_user.role
     ):
 
         raise HTTPException(
@@ -247,6 +278,21 @@ def delete_user(
         raise HTTPException(
             status_code=404,
             detail="User not found"
+        )
+
+    if (
+        user.email.lower() == SUPER_ADMIN_EMAIL
+        or user.role == "super_admin"
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="The super admin account cannot be deleted"
+        )
+
+    if user.role == "admin" and current_user.role != "super_admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Only the super admin can delete admin accounts"
         )
 
     if user.id == current_user.id:

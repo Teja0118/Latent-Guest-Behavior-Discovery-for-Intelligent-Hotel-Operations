@@ -82,10 +82,14 @@
 
     display: grid;
 
-    grid-template-columns:
-        minmax(0, 1.35fr) minmax(280px, 0.65fr);
+    grid-template-columns: minmax(0, 1fr);
 
     gap: 20px;
+
+    margin-bottom: 24px;
+}
+
+.role-guide-panel {
 
     margin-bottom: 24px;
 }
@@ -131,9 +135,64 @@
     font-size: 14px;
 }
 
+.admin-password-wrapper {
+
+    position: relative;
+
+    width: 100%;
+}
+
+.admin-password-wrapper input {
+
+    padding-right: 46px;
+}
+
+.admin-panel .admin-password-toggle {
+
+    position: absolute;
+
+    top: 0;
+
+    bottom: 0;
+
+    right: 4px;
+
+    height: auto;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 40px;
+
+    padding: 0;
+
+    border: 0;
+
+    background: transparent;
+
+    color: #64748b;
+
+    font-size: 16px;
+}
+
+.admin-panel .admin-password-toggle:hover {
+
+    transform: none;
+
+    background: transparent;
+
+    color: #7c3aed;
+}
+
 .role-guide {
 
     display: grid;
+
+    grid-template-columns:
+        repeat(3, minmax(0, 1fr));
 
     gap: 14px;
 }
@@ -306,6 +365,11 @@
     border-color: #475569 !important;
 }
 
+.dark-mode .admin-password-toggle {
+
+    color: #cbd5e1;
+}
+
 .dark-mode .role-pill,
 .dark-mode .role-pill.role-admin,
 .dark-mode .role-pill.role-hotel-user {
@@ -329,6 +393,12 @@
     .admin-layout {
 
         grid-template-columns: 1fr;
+    }
+
+    .role-guide {
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
     }
 
     .admin-table-header {

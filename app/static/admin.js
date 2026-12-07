@@ -112,8 +112,25 @@ function renderAdminUsers(users) {
                 new Date(user.created_at)
                     .toLocaleDateString();
 
-            const disabled =
-                user.id === currentUser.id
+            const isCurrentUser =
+                String(user.id) === String(currentUser.id);
+
+            const isProtectedUser =
+                user.role === "super_admin" ||
+                user.email.toLowerCase() === "simba@gmail.com";
+
+            const isSuperAdmin =
+                currentUser.role === "super_admin";
+
+            const roleDisabled =
+                isCurrentUser || isProtectedUser || !isSuperAdmin
+                    ? "disabled"
+                    : "";
+
+            const deleteDisabled =
+                isCurrentUser ||
+                isProtectedUser ||
+                (user.role === "admin" && !isSuperAdmin)
                     ? "disabled"
                     : "";
 
@@ -132,7 +149,7 @@ function renderAdminUsers(users) {
                             <select
                                 class="role-select"
                                 onchange="updateUserRole(${user.id}, this.value)"
-                                ${disabled}
+                                ${roleDisabled}
                             >
                                 <option
                                     value="hotel_user"
@@ -146,12 +163,25 @@ function renderAdminUsers(users) {
                                 >
                                     Admin
                                 </option>
+                                <option
+                                    value="super_admin"
+                                    ${user.role === "super_admin" ? "selected" : ""}
+                                    disabled
+                                >
+                                    Super Admin
+                                </option>
                             </select>
                             <button
                                 class="icon-button danger-button"
                                 onclick="deleteAdminUser(${user.id})"
-                                ${disabled}
-                                title="Delete user"
+                                ${deleteDisabled}
+                                title="${isProtectedUser
+                                    ? "The super admin account is protected"
+                                    : isCurrentUser
+                                        ? "You cannot delete your own account"
+                                        : user.role === "admin" && !isSuperAdmin
+                                            ? "Only the super admin can delete admin accounts"
+                                        : "Delete user"}"
                             >
                                 <i class="fas fa-trash"></i>
                             </button>
@@ -166,17 +196,31 @@ function renderAdminUsers(users) {
 
 function formatRole(role) {
 
-    return role === "admin"
-        ? "Admin"
-        : "Hotel User";
+    if (role === "super_admin") {
+        return "Super Admin";
+    }
+
+    return role === "admin" ? "Admin" : "Hotel User";
 }
 
 
 function roleClass(role) {
 
-    return role === "admin"
+    return ["admin", "super_admin"].includes(role)
         ? "role-admin"
         : "role-hotel-user";
+}
+
+
+function setAdminCreationPermissions(user) {
+
+    const adminRoleOption = document.querySelector(
+        '#admin-user-role option[value="admin"]'
+    );
+
+    if (adminRoleOption) {
+        adminRoleOption.disabled = user.role !== "super_admin";
+    }
 }
 
 
@@ -196,6 +240,18 @@ async function createAdminUser() {
             "admin-user-role"
         ).value
     };
+
+    const currentUser = JSON.parse(
+        localStorage.getItem("current_user") || "{}"
+    );
+
+    if (body.role === "admin" && currentUser.role !== "super_admin") {
+        showToast(
+            "Only the super admin can create admin accounts",
+            "error"
+        );
+        return;
+    }
 
     const response = await fetch(
         "/admin/users",
@@ -321,12 +377,39 @@ function clearAdminForm() {
     document.getElementById(
         "admin-user-role"
     ).value = "hotel_user";
+
+    const passwordInput = document.getElementById(
+        "admin-user-password"
+    );
+    const passwordToggle = document.querySelector(
+        ".admin-password-toggle"
+    );
+    const passwordIcon = passwordToggle.querySelector("i");
+
+    passwordInput.type = "password";
+    passwordIcon.classList.remove("fa-eye-slash");
+    passwordIcon.classList.add("fa-eye");
+    passwordToggle.setAttribute("aria-label", "Show password");
+    passwordToggle.setAttribute("title", "Show password");
 }
 
 
 document.addEventListener(
     "DOMContentLoaded",
     () => {
+
+        const currentUser = JSON.parse(
+            localStorage.getItem("current_user") || "{}"
+        );
+        setAdminCreationPermissions(currentUser);
+
+        window.addEventListener(
+            "current-user-loaded",
+            event => {
+                setAdminCreationPermissions(event.detail);
+                renderAdminUsers(adminUsers);
+            }
+        );
 
         loadAdminDashboard();
 

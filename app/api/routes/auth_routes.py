@@ -32,6 +32,7 @@ from api.services.security_service import (
 from api.services.security_service import (
     create_access_token
 )
+from api.constants import SUPER_ADMIN_EMAIL
 
 router = APIRouter()
 
@@ -75,6 +76,12 @@ def register_user(
             status_code=400,
 
             detail="Email already exists"
+        )
+
+    if user.email.lower() == SUPER_ADMIN_EMAIL:
+        raise HTTPException(
+            status_code=400,
+            detail="This email is reserved for the super admin account"
         )
 
     existing_user_count = (

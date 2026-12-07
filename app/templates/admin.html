@@ -6,6 +6,8 @@
 
     <meta charset="UTF-8">
 
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+
     <meta
         name="viewport"
         content="width=device-width, initial-scale=1.0"
@@ -147,11 +149,22 @@
                             placeholder="Email Address"
                         >
 
-                        <input
-                            id="admin-user-password"
-                            type="password"
-                            placeholder="Temporary Password"
-                        >
+                        <div class="admin-password-wrapper">
+                            <input
+                                id="admin-user-password"
+                                type="password"
+                                placeholder="Temporary Password"
+                            >
+                            <button
+                                type="button"
+                                class="admin-password-toggle"
+                                aria-label="Show temporary password"
+                                title="Show password"
+                                onclick="togglePassword('admin-user-password', this)"
+                            >
+                                <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
 
                         <select id="admin-user-role">
 
@@ -174,19 +187,32 @@
 
                 </section>
 
-                <section class="admin-panel">
+            </div>
 
-                    <h2>
-                        Role Guide
-                    </h2>
+            <section class="admin-panel role-guide-panel">
 
-                    <div class="role-guide">
+                <h2>
+                    Role Guide
+                </h2>
+
+                <div class="role-guide">
+
+                        <div>
+                            <strong>Super Admin</strong>
+                            <p>
+                                Full application access and all users’ data,
+                                history, analytics, and reports. Can manage
+                                admin roles and delete admins or hotel users.
+                                The Super Admin account is protected from deletion.
+                            </p>
+                        </div>
 
                         <div>
                             <strong>Admin</strong>
                             <p>
-                                Manage users, roles, analytics, history,
-                                CSV exports, and administrative reports.
+                                View all users’ analytics, history, CSV exports,
+                                and administrative reports. Can manage and delete
+                                hotel users, but cannot change or delete admins.
                             </p>
                         </div>
 
@@ -194,15 +220,14 @@
                             <strong>Hotel User</strong>
                             <p>
                                 Predict guests, view recommendations,
-                                operational insights, analytics, and history.
+                                operational insights, analytics, and their own
+                                history.
                             </p>
                         </div>
 
-                    </div>
+                </div>
 
-                </section>
-
-            </div>
+            </section>
 
             <section class="admin-panel">
 

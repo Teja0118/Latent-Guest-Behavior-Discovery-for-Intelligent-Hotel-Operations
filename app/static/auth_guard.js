@@ -46,6 +46,12 @@ async function checkAuthentication() {
             JSON.stringify(user)
         );
 
+        window.dispatchEvent(
+            new CustomEvent("current-user-loaded", {
+                detail: user
+            })
+        );
+
         renderCurrentUser(user);
         renderAdminNavigation(user);
         protectAdminPage(user);
@@ -76,8 +82,9 @@ function renderCurrentUser(user) {
         return;
     }
 
-    const roleLabel =
-        user.role === "admin"
+    const roleLabel = user.role === "super_admin"
+        ? "Super Admin"
+        : user.role === "admin"
             ? "Admin"
             : "Hotel User";
 
@@ -108,7 +115,7 @@ function renderCurrentUser(user) {
 
 function renderAdminNavigation(user) {
 
-    if (user.role !== "admin") {
+    if (!["admin", "super_admin"].includes(user.role)) {
 
         return;
     }
@@ -167,7 +174,7 @@ function protectAdminPage(user) {
     if (
         window.location.pathname === "/admin"
         &&
-        user.role !== "admin"
+        !["admin", "super_admin"].includes(user.role)
     ) {
 
         window.location.replace(
