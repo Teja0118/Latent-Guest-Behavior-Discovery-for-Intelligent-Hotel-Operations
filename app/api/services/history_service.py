@@ -5,6 +5,12 @@ from database.models import User
 from sqlalchemy import func
 
 
+def _apply_user_scope(query, user_id):
+    if user_id is not None:
+        query = query.filter(PredictionHistory.user_id == user_id)
+    return query
+
+
 class HistoryService:
 
     def save_prediction(
@@ -83,25 +89,23 @@ class HistoryService:
 
             database.close()
 
-    def get_history_summary(self):
+    def get_history_summary(self, user_id=None):
 
         database = SessionLocal()
 
         try:
 
-            total_records = (
-                database.query(
-                    PredictionHistory
-                ).count()
-            )
+            total_records = _apply_user_scope(
+                database.query(PredictionHistory), user_id
+            ).count()
 
             top_cluster = (
-                database.query(
+                _apply_user_scope(database.query(
                     PredictionHistory.cluster_name,
                     func.count(
                         PredictionHistory.id
                     ).label("count")
-                )
+                ), user_id)
                 .group_by(
                     PredictionHistory.cluster_name
                 )
@@ -114,9 +118,9 @@ class HistoryService:
             )
 
             latest_prediction = (
-                database.query(
+                _apply_user_scope(database.query(
                     PredictionHistory
-                )
+                ), user_id)
                 .order_by(
                     PredictionHistory.created_at.desc()
                 )
@@ -145,7 +149,7 @@ class HistoryService:
 
             database.close()
 
-    def get_all_predictions(self):
+    def get_all_predictions(self, user_id=None):
 
         database = SessionLocal()
 
@@ -153,10 +157,10 @@ class HistoryService:
 
             results = (
 
-                database.query(
+                _apply_user_scope(database.query(
                     PredictionHistory,
                     User.name
-                )
+                ), user_id)
                 .outerjoin(
                     User,
                     PredictionHistory.user_id == User.id

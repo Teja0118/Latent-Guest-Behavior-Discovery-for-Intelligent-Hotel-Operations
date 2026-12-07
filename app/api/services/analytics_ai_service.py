@@ -1,4 +1,5 @@
 import os
+import logging
 
 from groq import Groq
 
@@ -9,6 +10,8 @@ from api.services.analytics_service import (
 )
 
 load_dotenv()
+
+logger = logging.getLogger(__name__)
 
 
 class AnalyticsAIService:
@@ -26,24 +29,24 @@ class AnalyticsAIService:
             )
         )
 
-    def generate_summary(self):
+    def generate_summary(self, user_id=None):
 
         summary = (
 
             self.analytics_service
-            .get_summary()
+            .get_summary(user_id=user_id)
         )
 
         operational = (
 
             self.analytics_service
-            .get_operational_kpis()
+            .get_operational_kpis(user_id=user_id)
         )
 
         cluster_distribution = (
 
             self.analytics_service
-            .get_cluster_distribution()
+            .get_cluster_distribution(user_id=user_id)
         )
 
         prompt = f"""
@@ -89,30 +92,26 @@ Do NOT use bullet points.
 Use professional language.
 """
 
-        response = (
-
-            self.client.chat.completions.create(
-
-                model="llama-3.3-70b-versatile",
-
-                messages=[
-                    {
-                        "role": "user",
-                        "content": prompt
-                    }
-                ],
-
+        try:
+            response = self.client.chat.completions.create(
+                model="openai/gpt-oss-120b",
+                messages=[{"role": "user", "content": prompt}],
                 temperature=0.4,
-
-                max_completion_tokens=250
+                reasoning_effort="low",
+                max_completion_tokens=1200
             )
-        )
 
-        return {
+            content = response.choices[0].message.content
+            if not content or not content.strip():
+                finish_reason = response.choices[0].finish_reason
+                logger.error(
+                    "Groq returned an empty analytics summary (finish_reason=%s)",
+                    finish_reason
+                )
+                raise RuntimeError("Groq returned an empty analytics summary")
 
-            "summary":
+            return {"summary": content.strip()}
 
-            response.choices[
-                0
-            ].message.content
-        }
+        except Exception:
+            logger.exception("Failed to generate analytics summary with Groq")
+            raise

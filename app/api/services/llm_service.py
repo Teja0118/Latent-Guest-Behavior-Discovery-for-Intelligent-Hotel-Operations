@@ -1,4 +1,5 @@
 import os
+import logging
 
 from groq import Groq
 
@@ -6,6 +7,8 @@ from dotenv import load_dotenv
 
 
 load_dotenv()
+
+logger = logging.getLogger(__name__)
 
 
 class LLMService:
@@ -75,7 +78,7 @@ Write:
 
                 self.client.chat.completions.create(
 
-                    model="llama-3.3-70b-versatile",
+                    model="openai/gpt-oss-120b",
 
                     messages=[
 
@@ -101,24 +104,29 @@ Write:
 
                     temperature=0.4,
 
-                    max_tokens=180
+                    reasoning_effort="low",
+
+                    max_completion_tokens=800
 
                 )
             )
 
-            return (
+            content = completion.choices[0].message.content
+            if not content or not content.strip():
+                finish_reason = completion.choices[0].finish_reason
+                logger.error(
+                    "Groq returned an empty behavioral analysis (finish_reason=%s)",
+                    finish_reason
+                )
+                return (
+                    "AI behavioral analysis "
+                    "is currently unavailable."
+                )
 
-                completion
+            return content.strip()
 
-                .choices[0]
-
-                .message.content
-
-                .strip()
-
-            )
-
-        except Exception as error:
+        except Exception:
+            logger.exception("Failed to generate guest behavioral analysis with Groq")
 
             return (
 

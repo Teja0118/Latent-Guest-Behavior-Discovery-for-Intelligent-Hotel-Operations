@@ -2,28 +2,33 @@ from sqlalchemy import func
 from database.database import SessionLocal
 from database.models import PredictionHistory
 
+
+def _apply_user_scope(query, user_id):
+    if user_id is not None:
+        query = query.filter(PredictionHistory.user_id == user_id)
+    return query
+
+
 class AnalyticsService:
         
-    def get_summary(self):
+    def get_summary(self, user_id=None):
 
         database = SessionLocal()
 
         try:
 
-            total_predictions = (
-                database.query(
-                    PredictionHistory
-                ).count()
-            )
+            total_predictions = _apply_user_scope(
+                database.query(PredictionHistory), user_id
+            ).count()
 
             top_cluster_result = (
 
-                database.query(
+                _apply_user_scope(database.query(
                     PredictionHistory.cluster_name,
                     func.count(
                         PredictionHistory.id
                     ).label("count")
-                )
+                ), user_id)
                 .group_by(
                     PredictionHistory.cluster_name
                 )
@@ -37,9 +42,9 @@ class AnalyticsService:
 
             total_clusters = (
 
-                database.query(
+                _apply_user_scope(database.query(
                     PredictionHistory.cluster_name
-                )
+                ), user_id)
                 .distinct()
                 .count()
             )
@@ -62,7 +67,7 @@ class AnalyticsService:
 
             database.close()
 
-    def get_cluster_distribution(self):
+    def get_cluster_distribution(self, user_id=None):
 
         database = SessionLocal()
 
@@ -70,12 +75,12 @@ class AnalyticsService:
 
             results = (
 
-                database.query(
+                _apply_user_scope(database.query(
                     PredictionHistory.cluster_name,
                     func.count(
                         PredictionHistory.id
                     )
-                )
+                ), user_id)
                 .group_by(
                     PredictionHistory.cluster_name
                 )
@@ -101,7 +106,7 @@ class AnalyticsService:
 
             database.close()
 
-    def get_recent_predictions(self):
+    def get_recent_predictions(self, user_id=None):
 
         database = SessionLocal()
 
@@ -109,9 +114,9 @@ class AnalyticsService:
 
             results = (
 
-                database.query(
+                _apply_user_scope(database.query(
                     PredictionHistory
-                )
+                ), user_id)
                 .order_by(
                     PredictionHistory.created_at.desc()
                 )
@@ -138,7 +143,7 @@ class AnalyticsService:
 
             database.close()
 
-    def get_cluster_insights(self):
+    def get_cluster_insights(self, user_id=None):
 
         database = SessionLocal()
 
@@ -146,12 +151,12 @@ class AnalyticsService:
 
             results = (
 
-                database.query(
+                _apply_user_scope(database.query(
                     PredictionHistory.cluster_name,
                     func.count(
                         PredictionHistory.id
                     ).label("count")
-                )
+                ), user_id)
 
                 .group_by(
                     PredictionHistory.cluster_name
@@ -217,7 +222,7 @@ class AnalyticsService:
 
             database.close()
 
-    def get_operational_kpis(self):
+    def get_operational_kpis(self, user_id=None):
 
         database = SessionLocal()
 
@@ -225,12 +230,12 @@ class AnalyticsService:
 
             results = (
 
-                database.query(
+                _apply_user_scope(database.query(
                     PredictionHistory.cluster_name,
                     func.count(
                         PredictionHistory.id
                     ).label("count")
-                )
+                ), user_id)
 
                 .group_by(
                     PredictionHistory.cluster_name
@@ -305,7 +310,7 @@ class AnalyticsService:
 
             database.close()
 
-    def get_segment_popularity(self):
+    def get_segment_popularity(self, user_id=None):
 
         database = SessionLocal()
 
@@ -313,12 +318,12 @@ class AnalyticsService:
 
             results = (
 
-                database.query(
+                _apply_user_scope(database.query(
                     PredictionHistory.cluster_name,
                     func.count(
                         PredictionHistory.id
                     ).label("count")
-                )
+                ), user_id)
 
                 .group_by(
                     PredictionHistory.cluster_name

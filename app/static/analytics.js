@@ -119,16 +119,20 @@ async function loadAISummary() {
                 }
             );
 
-        const data =
-            await response.json();
+        const data = await response.json();
+        const summaryElement = document.getElementById("ai-summary");
 
-        document.getElementById(
+        if (!response.ok) {
+            throw new Error(
+                data.detail || `AI summary request failed (${response.status})`
+            );
+        }
 
-            "ai-summary"
+        if (typeof data.summary !== "string" || !data.summary.trim()) {
+            throw new Error("AI summary response did not contain summary text");
+        }
 
-        ).innerHTML =
-
-            data.summary;
+        summaryElement.textContent = data.summary.trim();
 
     }
 

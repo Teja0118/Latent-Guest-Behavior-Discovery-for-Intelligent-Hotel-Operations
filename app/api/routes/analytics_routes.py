@@ -33,6 +33,10 @@ analytics_ai_service = (
 )
 
 
+def _data_scope_user_id(current_user):
+    return None if current_user.role == "admin" else current_user.id
+
+
 @router.get("/analytics/summary")
 def get_summary(
 
@@ -41,7 +45,9 @@ def get_summary(
     )
 ):
 
-    return analytics_service.get_summary()
+    return analytics_service.get_summary(
+        user_id=_data_scope_user_id(current_user)
+    )
 
 
 @router.get(
@@ -55,7 +61,9 @@ def get_cluster_distribution(
 
     return (
         analytics_service
-        .get_cluster_distribution()
+        .get_cluster_distribution(
+            user_id=_data_scope_user_id(current_user)
+        )
     )
 
 
@@ -70,7 +78,9 @@ def get_recent_predictions(
 
     return (
         analytics_service
-        .get_recent_predictions()
+        .get_recent_predictions(
+            user_id=_data_scope_user_id(current_user)
+        )
     )
 
 
@@ -86,7 +96,9 @@ def get_cluster_insights(
 
     return (
         analytics_service
-        .get_cluster_insights()
+        .get_cluster_insights(
+            user_id=_data_scope_user_id(current_user)
+        )
     )
 
 @router.get(
@@ -101,7 +113,9 @@ def get_history_summary(
 
     return (
         history_service
-        .get_history_summary()
+        .get_history_summary(
+            user_id=_data_scope_user_id(current_user)
+        )
     )
 
 @router.get(
@@ -116,7 +130,9 @@ def get_all_predictions(
 
     return (
         history_service
-        .get_all_predictions()
+        .get_all_predictions(
+            user_id=_data_scope_user_id(current_user)
+        )
     )
 
 @router.get(
@@ -131,7 +147,9 @@ def get_operational_kpis(
 
     return (
         analytics_service
-        .get_operational_kpis()
+        .get_operational_kpis(
+            user_id=_data_scope_user_id(current_user)
+        )
     )
 
 @router.get(
@@ -146,7 +164,9 @@ def export_history_csv(
 
     records = (
         history_service
-        .get_all_predictions()
+        .get_all_predictions(
+            user_id=_data_scope_user_id(current_user)
+        )
     )
 
     output = io.StringIO()
@@ -211,7 +231,9 @@ def get_segment_popularity(
 
     return (
         analytics_service
-        .get_segment_popularity()
+        .get_segment_popularity(
+            user_id=_data_scope_user_id(current_user)
+        )
     )
 
 
@@ -228,5 +250,7 @@ def get_ai_summary(
     return (
 
         analytics_ai_service
-        .generate_summary()
+        .generate_summary(
+            user_id=_data_scope_user_id(current_user)
+        )
     )

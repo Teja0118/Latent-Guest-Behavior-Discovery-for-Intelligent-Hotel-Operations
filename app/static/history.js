@@ -54,7 +54,16 @@ async function loadRecentPredictions() {
 
 function formatTimestamp(timestamp) {
 
-    const date = new Date(timestamp);
+    // PredictionHistory.created_at is stored as a naive UTC datetime.
+    // Mark it as UTC before parsing so the browser timezone cannot change
+    // what instant the value represents.
+    let normalizedTimestamp = timestamp.replace(" ", "T");
+
+    if (!/[zZ]|[+-]\d{2}:?\d{2}$/.test(normalizedTimestamp)) {
+        normalizedTimestamp += "Z";
+    }
+
+    const date = new Date(normalizedTimestamp);
 
     return date.toLocaleString(
         "en-IN",
@@ -70,7 +79,9 @@ function formatTimestamp(timestamp) {
 
             minute: "2-digit",
 
-            second: "2-digit"
+            second: "2-digit",
+
+            timeZone: "Asia/Kolkata"
         }
     );
 }
